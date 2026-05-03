@@ -1,4 +1,4 @@
-import os
+import os, argparse
 from dotenv import load_dotenv
 from google import genai
 
@@ -9,12 +9,16 @@ client = genai.Client(api_key=api_key)
 def main():
     # Entrée en matière avant l'appel à répondre à la question
     print("Hello from heresta-ai!")
+    # Ajout de la récupération d'un argument pour faire le prompt en dehors du code (uv run main.py "prompt")
+    parser = argparse.ArgumentParser(description="Chatbot")
+    parser.add_argument("user_prompt", type=str, help="User prompt")
+    args = parser.parse_args()
+# Now we can access `args.user_prompt`
     # Vérification de la présence de la clé API qui doit se trouver dans le fichier .env
     if api_key is None:
         raise RuntimeError('no api key')
     # Appel de la réponse : model à spéficier et contents doit être le prompt
-    response = client.models.generate_content(
-    model='gemini-2.5-flash', contents='"Why is Boot.dev such a great place to learn backend development? Use one paragraph maximum."')
+    response = client.models.generate_content(model='gemini-2.5-flash', contents=args.user_prompt)
     # Vérification des métadonnées de la réponse récupérée dans la variable response
     if response.usage_metadata is None:
         raise RuntimeError("usage_metadata is None")
