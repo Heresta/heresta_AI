@@ -13,11 +13,12 @@ def main():
     # Ajout de la récupération d'un argument pour faire le prompt en dehors du code (uv run main.py "prompt")
     parser = argparse.ArgumentParser(description="Chatbot")
     parser.add_argument("user_prompt", type=str, help="User prompt")
+    parser.add_argument("--verbose", action="store_true", help="Enable verbose output")
     args = parser.parse_args()
-# Now we can access `args.user_prompt`
     # Vérification de la présence de la clé API qui doit se trouver dans le fichier .env
     if api_key is None:
         raise RuntimeError('no api key')
+    # Ajout pour assurer la "conversation" avec l'IA
     messages = [types.Content(role="user", parts=[types.Part(text=args.user_prompt)])]
     # Appel de la réponse : model à spéficier et contents doit être le prompt
     response = client.models.generate_content(model='gemini-2.5-flash', contents=messages)
@@ -27,8 +28,11 @@ def main():
     # Appel du décompte des "tokens" utilisés par le prompt et sa réponse
     p_tokens = response.usage_metadata.prompt_token_count
     r_tokens = response.usage_metadata.candidates_token_count
-    print(f"Prompt tokens: {p_tokens}")
-    print(f"Response tokens: {r_tokens}")
+    # Limitation des informations sur le prompt si elles n'ont pas été demandées lors de l'appel du programme
+    if args.verbose is True:
+        print(f"User prompt: {args.user_prompt}")
+        print(f"Prompt tokens: {p_tokens}")
+        print(f"Response tokens: {r_tokens}")
     # Impression de la réponse
     print(response.text)
 
