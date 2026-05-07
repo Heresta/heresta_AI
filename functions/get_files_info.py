@@ -5,7 +5,6 @@ def get_files_info(working_directory, directory="."):
     target_dir = os.path.normpath(os.path.join(work_dir_absolute_path, directory))
 
     valid_target_dir = os.path.commonpath([work_dir_absolute_path, target_dir]) == work_dir_absolute_path
-    print()
     
     if valid_target_dir is False:
         return f'Error: Cannot list "{directory}" as it is outside the permitted working directory'
