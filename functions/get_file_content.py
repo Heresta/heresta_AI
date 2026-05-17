@@ -1,5 +1,6 @@
 import os
 from config import max_char
+from google.genai import types
 
 def get_file_content(working_directory, file_path):
     work_dir_absolute_path = os.path.abspath(working_directory)
@@ -19,3 +20,17 @@ def get_file_content(working_directory, file_path):
         else:
             reading += f'[...File "{file_path}" truncated at {max_char} characters]'
             return reading
+
+schema_get_file_content = types.FunctionDeclaration(
+    name="get_file_content",
+    description="Read file contents in a specified directory relative to the working directory",
+    parameters=types.Schema(
+        type=types.Type.OBJECT,
+        properties={
+            "file_path": types.Schema(
+                type=types.Type.STRING,
+                description="File_path is the name of the file we want to work on",
+            ),
+        },
+    ),
+)
